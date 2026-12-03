@@ -122,6 +122,14 @@ function cambiaPassword(passwordAttuale, nuovaPassword) {
   });
 }
 
+function eliminaAccount(password) {
+  return chiamaApi("/auth/elimina", {
+    metodo: "POST",
+    corpo: { password },
+    autenticato: true,
+  });
+}
+
 function caricaCollezione() {
   return chiamaApi("/collezione", { autenticato: true });
 }

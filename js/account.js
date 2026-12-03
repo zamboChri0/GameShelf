@@ -47,6 +47,35 @@ formPassword.addEventListener("submit", async (evento) => {
   }
 });
 
+const formElimina = document.getElementById("form-elimina");
+const passwordElimina = document.getElementById("password-elimina");
+const confermaElimina = document.getElementById("conferma-elimina");
+const pulsanteEliminaAccount = document.getElementById("pulsante-elimina-account");
+const messaggioElimina = document.getElementById("messaggio-elimina");
+
+formElimina.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+
+  if (!confermaElimina.checked) {
+    messaggioElimina.textContent = "Spunta la casella per confermare.";
+    return;
+  }
+
+  pulsanteEliminaAccount.disabled = true;
+  messaggioElimina.textContent = "Eliminazione in corso…";
+
+  try {
+    await eliminaAccount(passwordElimina.value);
+    // The account is gone, so the saved token is useless: remove it locally.
+    rimuoviToken();
+    window.location.href = "accesso.html";
+  } catch (errore) {
+    console.error("Errore nell'eliminazione dell'account:", errore);
+    messaggioElimina.textContent = errore.message;
+    pulsanteEliminaAccount.disabled = false;
+  }
+});
+
 pulsanteEsci.addEventListener("click", async () => {
   await esci();
   window.location.href = "accesso.html";

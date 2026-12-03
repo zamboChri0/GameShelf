@@ -3,6 +3,7 @@
 // Accounts:      POST /auth/register, /auth/login, /auth/logout
 //                GET  /auth/me                     (email of the signed-in account)
 //                POST /auth/password               (change password, needs the current one)
+//                POST /auth/elimina                (delete account, needs the password)
 // Collection:    GET  /collezione
 //                POST /collezione                  (add to library or wishlist)
 //                PATCH  /collezione/:id            (update library item)
@@ -78,6 +79,7 @@ async function route(request, env) {
     if (path === "/auth/login") return login(request, env);
     if (path === "/auth/logout") return logout(request, env);
     if (path === "/auth/password") return changePassword(request, env);
+    if (path === "/auth/elimina") return deleteAccount(request, env);
     return json({ error: "Percorso non trovato." }, 404);
   }
 
@@ -290,6 +292,39 @@ async function changePassword(request, env) {
     env.db
       .prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?")
       .bind(userId, currentTokenHash),
+  ]);
+
+  return json({ ok: true });
+}
+
+// Deletes the account with its library, wishlist and sessions. Needs the password.
+async function deleteAccount(request, env) {
+  const userId = await getUserId(request, env);
+  if (!userId) return json({ error: "Accesso richiesto." }, 401);
+
+  const body = await readJson(request);
+  if (!body) return json({ error: "Richiesta non valida." }, 400);
+
+  const password = typeof body.password === "string" ? body.password : "";
+
+  const user = await env.db
+    .prepare("SELECT password_hash, password_salt FROM users WHERE id = ?")
+    .bind(userId)
+    .first();
+
+  if (!user) return json({ error: "Accesso richiesto." }, 401);
+
+  const attemptHash = await hashPassword(password, user.password_salt);
+
+  if (!safeEqual(attemptHash, user.password_hash)) {
+    return json({ error: "La password non è corretta." }, 403);
+  }
+
+  // Children first, so the delete works whether or not foreign keys cascade.
+  await env.db.batch([
+    env.db.prepare("DELETE FROM giochi WHERE user_id = ?").bind(userId),
+    env.db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId),
+    env.db.prepare("DELETE FROM users WHERE id = ?").bind(userId),
   ]);
 
   return json({ ok: true });

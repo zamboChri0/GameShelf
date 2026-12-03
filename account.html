@@ -25,6 +25,7 @@
         <a href="libreria.html">Libreria</a>
         <a href="platini.html">Platini</a>
         <a href="wishlist.html">Wishlist</a>
+        <a href="account.html">Account</a>
       </nav>
     </div>
   </header>
@@ -73,6 +74,34 @@
         <p id="messaggio-account" role="status"></p>
       </form>
 
+      <h2>Elimina account</h2>
+
+      <form id="form-elimina" class="form-aggiunta">
+        <p class="aiuto-date">
+          Eliminando l'account cancelli per sempre libreria, wishlist e accessi.
+          L'operazione non si può annullare.
+        </p>
+
+        <label>
+          Password
+          <input type="password" id="password-elimina" required maxlength="200"
+            autocomplete="current-password">
+        </label>
+
+        <label class="opzione-platino">
+          <input type="checkbox" id="conferma-elimina" required>
+          <span>Capisco che l'eliminazione è definitiva</span>
+        </label>
+
+        <div class="azioni-scheda">
+          <button type="submit" id="pulsante-elimina-account" class="pulsante-elimina">
+            Elimina account
+          </button>
+        </div>
+
+        <p id="messaggio-elimina" role="status"></p>
+      </form>
+
       <p>
         <button type="button" id="esci-account" class="pulsante-secondario">
           Esci dall'account
@@ -87,7 +116,7 @@
   </footer>
 
   <script src="js/api.js?v=2"></script>
-  <script src="js/account.js?v=1"></script>
+  <script src="js/account.js?v=2"></script>
 </body>
 
 </html>
