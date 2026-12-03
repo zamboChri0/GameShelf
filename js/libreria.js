@@ -65,6 +65,16 @@ function aggiornaFiltroPiattaforme(giochi) {
   }
 }
 
+// Total play time in minutes, so "ore" and "minuti" can be compared.
+function minutiTotali(gioco) {
+  return (Number(gioco.oreGiocate) || 0) * 60 + (Number(gioco.minutiGiocati) || 0);
+}
+
+// Rating used for sorting: unrated games get -1, so they go last.
+function valoreOrdinamentoVoto(gioco) {
+  return votoValido(gioco.voto) ? Number(gioco.voto) : -1;
+}
+
 function mostraLibreria() {
   listaLibreria.replaceChildren();
 
@@ -125,6 +135,10 @@ function mostraLibreria() {
           { sensitivity: "base", numeric: true }
         )
       );
+    } else if (ordineLibreria.value === "ore") {
+      filtrati.sort((a, b) => minutiTotali(b) - minutiTotali(a));
+    } else if (ordineLibreria.value === "voto") {
+      filtrati.sort((a, b) => valoreOrdinamentoVoto(b) - valoreOrdinamentoVoto(a));
     } else {
       filtrati.reverse();
     }

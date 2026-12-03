@@ -1,6 +1,8 @@
 // GameShelf API - Cloudflare Worker
 // Public:        GET  /games?search=...         (RAWG search, unchanged)
 // Accounts:      POST /auth/register, /auth/login, /auth/logout
+//                GET  /auth/me                     (email of the signed-in account)
+//                POST /auth/password               (change password, needs the current one)
 // Collection:    GET  /collezione
 //                POST /collezione                  (add to library or wishlist)
 //                PATCH  /collezione/:id            (update library item)
@@ -65,11 +67,17 @@ async function route(request, env) {
     return searchGames(url, env);
   }
 
+  if (path === "/auth/me") {
+    if (method !== "GET") return json({ error: "Metodo non consentito." }, 405);
+    return me(request, env);
+  }
+
   if (path.startsWith("/auth/")) {
     if (method !== "POST") return json({ error: "Metodo non consentito." }, 405);
     if (path === "/auth/register") return register(request, env);
     if (path === "/auth/login") return login(request, env);
     if (path === "/auth/logout") return logout(request, env);
+    if (path === "/auth/password") return changePassword(request, env);
     return json({ error: "Percorso non trovato." }, 404);
   }
 
@@ -223,6 +231,66 @@ async function logout(request, env) {
       .bind(await sha256Hex(token))
       .run();
   }
+
+  return json({ ok: true });
+}
+
+// Returns the email of the signed-in account.
+async function me(request, env) {
+  const userId = await getUserId(request, env);
+  if (!userId) return json({ error: "Accesso richiesto." }, 401);
+
+  const user = await env.db
+    .prepare("SELECT email FROM users WHERE id = ?")
+    .bind(userId)
+    .first();
+
+  if (!user) return json({ error: "Accesso richiesto." }, 401);
+
+  return json({ email: user.email });
+}
+
+// Changes the password after checking the current one.
+// Other devices are signed out; the current session stays valid.
+async function changePassword(request, env) {
+  const userId = await getUserId(request, env);
+  if (!userId) return json({ error: "Accesso richiesto." }, 401);
+
+  const body = await readJson(request);
+  if (!body) return json({ error: "Richiesta non valida." }, 400);
+
+  const currentPassword = typeof body.passwordAttuale === "string" ? body.passwordAttuale : "";
+  const newPassword = typeof body.nuovaPassword === "string" ? body.nuovaPassword : "";
+
+  if (newPassword.length < 8 || newPassword.length > 200) {
+    return json({ error: "La nuova password deve avere tra 8 e 200 caratteri." }, 400);
+  }
+
+  const user = await env.db
+    .prepare("SELECT password_hash, password_salt FROM users WHERE id = ?")
+    .bind(userId)
+    .first();
+
+  if (!user) return json({ error: "Accesso richiesto." }, 401);
+
+  const attemptHash = await hashPassword(currentPassword, user.password_salt);
+
+  if (!safeEqual(attemptHash, user.password_hash)) {
+    return json({ error: "La password attuale non è corretta." }, 403);
+  }
+
+  const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
+  const newHash = await hashPassword(newPassword, salt);
+  const currentTokenHash = await sha256Hex(getBearerToken(request));
+
+  await env.db.batch([
+    env.db
+      .prepare("UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?")
+      .bind(newHash, salt, userId),
+    env.db
+      .prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?")
+      .bind(userId, currentTokenHash),
+  ]);
 
   return json({ ok: true });
 }

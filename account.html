@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gestisci il tuo account GameShelf.">
+
+  <title>GameShelf — Account</title>
+
+  <link rel="icon" type="image/png" href="./favicon.png?v=1">
+  <link rel="stylesheet" href="css/style.css?v=21">
+</head>
+
+<body>
+  <header>
+    <div class="contenitore barra-sito">
+      <a class="logo logo-link" href="index.html">
+        Game<span>Shelf</span>
+      </a>
+
+      <nav class="navigazione-sito" aria-label="Navigazione principale">
+        <a href="index.html">Home</a>
+        <a href="giochi.html">Giochi</a>
+        <a href="libreria.html">Libreria</a>
+        <a href="platini.html">Platini</a>
+        <a href="wishlist.html">Wishlist</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenitore">
+    <section aria-labelledby="titolo-account">
+      <p class="etichetta">Il tuo account</p>
+
+      <h1 id="titolo-account">Gestisci account</h1>
+
+      <p class="introduzione">
+        Email con cui hai effettuato l'accesso:
+        <strong id="email-account">caricamento…</strong>
+      </p>
+
+      <h2>Cambia password</h2>
+
+      <form id="form-password" class="form-aggiunta">
+        <label>
+          Password attuale
+          <input type="password" id="password-attuale" required maxlength="200"
+            autocomplete="current-password">
+        </label>
+
+        <label>
+          Nuova password
+          <input type="password" id="nuova-password" required minlength="8" maxlength="200"
+            autocomplete="new-password">
+        </label>
+
+        <label>
+          Ripeti la nuova password
+          <input type="password" id="conferma-password" required minlength="8" maxlength="200"
+            autocomplete="new-password">
+        </label>
+
+        <p class="aiuto-date">
+          La nuova password deve avere almeno 8 caratteri.
+          Dopo il cambio, gli altri dispositivi dovranno accedere di nuovo.
+        </p>
+
+        <div class="azioni-scheda">
+          <button type="submit" id="pulsante-cambia-password">Cambia password</button>
+        </div>
+
+        <p id="messaggio-account" role="status"></p>
+      </form>
+
+      <p>
+        <button type="button" id="esci-account" class="pulsante-secondario">
+          Esci dall'account
+        </button>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    GameShelf · Il mio diario videoludico
+  </footer>
+
+  <script src="js/api.js?v=2"></script>
+  <script src="js/account.js?v=1"></script>
+</body>
+
+</html>

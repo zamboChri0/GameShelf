@@ -110,6 +110,18 @@ async function esci() {
   rimuoviToken();
 }
 
+function leggiAccount() {
+  return chiamaApi("/auth/me", { autenticato: true });
+}
+
+function cambiaPassword(passwordAttuale, nuovaPassword) {
+  return chiamaApi("/auth/password", {
+    metodo: "POST",
+    corpo: { passwordAttuale, nuovaPassword },
+    autenticato: true,
+  });
+}
+
 function caricaCollezione() {
   return chiamaApi("/collezione", { autenticato: true });
 }
